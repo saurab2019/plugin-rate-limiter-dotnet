@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="RateLimiter.AspNetCore/RateLimiter.AspNetCore.csproj" />
+  <Project Path="RateLimiter.Core/RateLimiter.Core.csproj" />
+  <Project Path="RateLimiter.Demo/RateLimiter.Demo.csproj" />
+  <Project Path="RateLimiter.Redis/RateLimiter.Redis.csproj" />
+</Solution>

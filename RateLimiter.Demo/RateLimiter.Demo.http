@@ -1,0 +1,11 @@
+@RateLimiter.Demo_HostAddress = https://localhost:7015
+
+GET {{RateLimiter.Demo_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+GET {{RateLimiter.Demo_HostAddress}}/api/test
+Accept: application/json
+
+###
