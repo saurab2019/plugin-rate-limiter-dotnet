@@ -7,6 +7,6 @@ namespace RateLimiter.Core.Interfaces
 {
     public interface IRateLimitKeyBuilder
     {
-        string BuildKey(RateLimitRequest request, DateTime timestamp);
+        string BuildKey(RateLimitRequest request, RateLimitRule rule, DateTime timestamp);
     }
 }

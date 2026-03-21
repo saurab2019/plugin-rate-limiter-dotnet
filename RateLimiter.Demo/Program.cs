@@ -11,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRateLimiter(options =>
 {
     options.AddRule("default", 5, TimeSpan.FromMinutes(1));
+    options.AddRule("debug", 2, TimeSpan.FromMinutes(1));
 });
 
 builder.Services.AddSingleton<IConnectionMultiplexer>(

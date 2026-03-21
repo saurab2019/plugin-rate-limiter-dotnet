@@ -8,12 +8,12 @@ namespace RateLimiter.Core.KeyBuilders
 {
     public class FixedWindowKeyBuilder : IRateLimitKeyBuilder
     {
-        public string BuildKey(RateLimitRequest request, DateTime timestamp)
+        public string BuildKey(RateLimitRequest request, RateLimitRule rule, DateTime timestamp)
         {
             // Round to minute window
             var window = timestamp.ToString("yyyyMMddHHmm");
 
-            return $"{request.ClientId}:{request.RuleId}:{window}";
+            return $"{request.ClientId}:{rule.RuleId}:{window}";
         }
     }
 }

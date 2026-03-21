@@ -10,33 +10,31 @@ namespace RateLimiter.Core.Algorithms
     {
         private readonly IRateLimitStore _store;
         private readonly IRateLimitKeyBuilder _keyBuilder;
-        private readonly Dictionary<string, RateLimitRule> _rules;
+        private readonly IRateLimitRuleResolver _resolver;
 
         public FixedWindowRateLimiter(
             IRateLimitStore store,
             IRateLimitKeyBuilder keyBuilder,
-            IEnumerable<RateLimitRule> rules)
+            IRateLimitRuleResolver resolver)
         {
             _store = store;
             _keyBuilder = keyBuilder;
-            _rules = rules.ToDictionary(r => r.RuleId);
+            _resolver = resolver;
         }
 
         public async Task<RateLimitResult> IsAllowedAsync(RateLimitRequest request)
         {
-            var rule = _rules[request.RuleId];
+            var rule = _resolver.Resolve(request);
 
             var now = DateTime.UtcNow;
-            var key = _keyBuilder.BuildKey(request, now);
+            var key = _keyBuilder.BuildKey(request, rule, now);
 
             var count = await _store.IncrementAsync(key, rule.Window);
-
-            var remaining = Math.Max(0, rule.Limit - count);
 
             return new RateLimitResult
             {
                 IsAllowed = count <= rule.Limit,
-                Remaining = remaining,
+                Remaining = Math.Max(0, rule.Limit - count),
                 ResetTime = now.Add(rule.Window)
             };
         }

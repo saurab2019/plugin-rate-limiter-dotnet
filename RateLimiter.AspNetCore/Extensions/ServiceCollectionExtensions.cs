@@ -3,6 +3,7 @@ using RateLimiter.AspNetCore.Options;
 using RateLimiter.Core.Algorithms;
 using RateLimiter.Core.Interfaces;
 using RateLimiter.Core.KeyBuilders;
+using RateLimiter.Core.Rules;
 using RateLimiter.Core.Stores;
 using RateLimiter.Redis.Stores;
 using System;
@@ -24,15 +25,20 @@ namespace RateLimiter.AspNetCore.Extensions
             services.AddSingleton<IRateLimitStore, RedisRateLimitStore>();
             services.AddSingleton<IRateLimitKeyBuilder, FixedWindowKeyBuilder>();
 
+            services.AddSingleton<IRateLimitRuleResolver>(sp =>
+            {
+                return new DefaultRateLimitRuleResolver(options.Rules);
+            });
+
             // Register rate limiter
             services.AddSingleton<IRateLimiter>(sp =>
             {
                 var store = sp.GetRequiredService<IRateLimitStore>();
                 var keyBuilder = sp.GetRequiredService<IRateLimitKeyBuilder>();
+                var resolver = sp.GetRequiredService<IRateLimitRuleResolver>();
 
-                return new FixedWindowRateLimiter(store, keyBuilder, options.Rules);
+                return new FixedWindowRateLimiter(store, keyBuilder, resolver);
             });
-
             return services;
         }
     }
