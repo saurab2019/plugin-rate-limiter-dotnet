@@ -10,6 +10,14 @@ namespace RateLimiter.Redis.Stores
     {
         private readonly IDatabase _db;
 
+        private const string LuaScript = @"
+        local current = redis.call('INCR', KEYS[1])
+        if current == 1 then
+            redis.call('PEXPIRE', KEYS[1], ARGV[1])
+        end
+        return current
+    ";
+
         public RedisRateLimitStore(IConnectionMultiplexer redis)
         {
             _db = redis.GetDatabase();
@@ -17,16 +25,13 @@ namespace RateLimiter.Redis.Stores
 
         public async Task<int> IncrementAsync(string key, TimeSpan expiry)
         {
-            // Atomic increment
-            var count = await _db.StringIncrementAsync(key);
+            var result = await _db.ScriptEvaluateAsync(
+                LuaScript,
+                new RedisKey[] { key },
+                new RedisValue[] { (long)expiry.TotalMilliseconds }
+            );
 
-            // Set expiry only when key is new
-            if (count == 1)
-            {
-                await _db.KeyExpireAsync(key, expiry);
-            }
-
-            return (int)count;
+            return (int)(long)result;
         }
 
         public async Task<int?> GetAsync(string key)
