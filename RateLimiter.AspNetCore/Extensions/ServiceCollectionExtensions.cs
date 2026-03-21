@@ -4,6 +4,7 @@ using RateLimiter.Core.Algorithms;
 using RateLimiter.Core.Interfaces;
 using RateLimiter.Core.KeyBuilders;
 using RateLimiter.Core.Stores;
+using RateLimiter.Redis.Stores;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -20,7 +21,7 @@ namespace RateLimiter.AspNetCore.Extensions
             configure(options);
 
             // Register core dependencies
-            services.AddSingleton<IRateLimitStore, InMemoryRateLimitStore>();
+            services.AddSingleton<IRateLimitStore, RedisRateLimitStore>();
             services.AddSingleton<IRateLimitKeyBuilder, FixedWindowKeyBuilder>();
 
             // Register rate limiter

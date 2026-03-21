@@ -10,4 +10,8 @@
     <ProjectReference Include="..\RateLimiter.Core\RateLimiter.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="StackExchange.Redis" Version="2.12.4" />
+  </ItemGroup>
+
 </Project>
