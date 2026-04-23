@@ -20,10 +20,25 @@ namespace RateLimiter.Core.Rules
             return _rules;
         }
 
-        // 🔥 Dynamic update method
+        // Dynamic update method
         public void UpdateRules(IEnumerable<RateLimitRule> newRules)
         {
             _rules = newRules.ToList();
+        }
+
+        public void UpsertRule(RateLimitRule rule)
+        {
+            var existing = _rules.FirstOrDefault(r => r.RuleId == rule.RuleId);
+
+            if (existing != null)
+            {
+                existing.Limit = rule.Limit;
+                existing.Window = rule.Window;
+            }
+            else
+            {
+                _rules.Add(rule);
+            }
         }
     }
 }

@@ -1,0 +1,10 @@
+﻿namespace RateLimiter.Demo.Model
+{
+    public class UpdateRuleRequest
+    {
+        public string RuleId { get; set; }
+        public int Limit { get; set; }
+        public int WindowSeconds { get; set; }
+        public string Endpoint { get; set; }
+    }
+}

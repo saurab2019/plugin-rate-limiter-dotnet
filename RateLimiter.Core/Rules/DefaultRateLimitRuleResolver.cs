@@ -19,11 +19,13 @@ namespace RateLimiter.Core.Rules
         {
             var rules = _provider.GetRules();
 
-            // Example logic
-            if (request.Endpoint.Contains("login"))
-            {
-                return rules.First(r => r.RuleId == "login");
-            }
+            // Match endpoint to ruleId
+            var match = rules.FirstOrDefault(r =>
+                request.Endpoint != null &&
+                request.Endpoint.Contains(r.RuleId, StringComparison.OrdinalIgnoreCase));
+
+            if (match != null)
+                return match;
 
             return rules.First(r => r.RuleId == "default");
         }
