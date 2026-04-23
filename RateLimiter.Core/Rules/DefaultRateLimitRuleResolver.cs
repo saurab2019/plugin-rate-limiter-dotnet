@@ -8,22 +8,24 @@ namespace RateLimiter.Core.Rules
 {
     public class DefaultRateLimitRuleResolver : IRateLimitRuleResolver
     {
-        private readonly Dictionary<string, RateLimitRule> _rules;
+        private readonly IRateLimitRuleProvider _provider;
 
-        public DefaultRateLimitRuleResolver(IEnumerable<RateLimitRule> rules)
+        public DefaultRateLimitRuleResolver(IRateLimitRuleProvider provider)
         {
-            _rules = rules.ToDictionary(r => r.RuleId);
+            _provider = provider;
         }
 
         public RateLimitRule Resolve(RateLimitRequest request)
         {
-            // Example: endpoint-based rule
-            if (request.Endpoint.Contains("debug"))
+            var rules = _provider.GetRules();
+
+            // Example logic
+            if (request.Endpoint.Contains("login"))
             {
-                return _rules["debug"];
+                return rules.First(r => r.RuleId == "login");
             }
 
-            return _rules["default"];
+            return rules.First(r => r.RuleId == "default");
         }
     }
 }

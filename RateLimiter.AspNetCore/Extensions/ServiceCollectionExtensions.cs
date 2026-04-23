@@ -24,10 +24,12 @@ namespace RateLimiter.AspNetCore.Extensions
             // Register core dependencies
             services.AddSingleton<IRateLimitStore, RedisRateLimitStore>();
             services.AddSingleton<IRateLimitKeyBuilder, FixedWindowKeyBuilder>();
+            services.AddSingleton<IRateLimitRuleResolver, DefaultRateLimitRuleResolver>();
 
-            services.AddSingleton<IRateLimitRuleResolver>(sp =>
+
+            services.AddSingleton<IRateLimitRuleProvider>(sp =>
             {
-                return new DefaultRateLimitRuleResolver(options.Rules);
+               return new InMemoryRateLimitRuleProvider(options.Rules);
             });
 
             // Register rate limiter
