@@ -5,7 +5,7 @@ using System.Text;
 
 namespace RateLimiter.Core.Interfaces
 {
-    public interface IRateLimitKeyBuilder
+    public interface IFixedWindowKeyBuilder
     {
         string BuildKey(RateLimitRequest request, RateLimitRule rule, DateTime timestamp);
     }

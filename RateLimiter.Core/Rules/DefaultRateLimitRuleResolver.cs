@@ -21,8 +21,9 @@ namespace RateLimiter.Core.Rules
 
             // Match endpoint to ruleId
             var match = rules.FirstOrDefault(r =>
-                request.Endpoint != null &&
-                request.Endpoint.Contains(r.RuleId, StringComparison.OrdinalIgnoreCase));
+             !string.IsNullOrEmpty(r.Endpoint) &&
+            !string.IsNullOrEmpty(request.Endpoint) &&
+            r.Endpoint.Equals(request.Endpoint, StringComparison.OrdinalIgnoreCase));
 
             if (match != null)
                 return match;

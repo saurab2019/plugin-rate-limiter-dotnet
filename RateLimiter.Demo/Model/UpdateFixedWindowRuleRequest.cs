@@ -1,6 +1,6 @@
 ﻿namespace RateLimiter.Demo.Model
 {
-    public class UpdateRuleRequest
+    public class UpdateFixedWindowRuleRequest
     {
         public string RuleId { get; set; }
         public int Limit { get; set; }

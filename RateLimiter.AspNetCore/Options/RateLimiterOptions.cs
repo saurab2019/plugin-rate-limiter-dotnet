@@ -9,13 +9,27 @@ namespace RateLimiter.AspNetCore.Options
     {
         internal List<RateLimitRule> Rules { get; } = new();
 
-        public void AddRule(string ruleId, int limit, TimeSpan window)
+        public void AddFixedWindowRule(string ruleId, int limit, TimeSpan window, string endpoint)
         {
             Rules.Add(new RateLimitRule
             {
                 RuleId = ruleId,
                 Limit = limit,
-                Window = window
+                Window = window,
+                Algorithm = RateLimitAlgorithm.FixedWindow,
+                Endpoint = endpoint
+            });
+        }
+
+        public void AddTokenBucketRule(string ruleId, int capacity, double refillRate, string endpoint)
+        {
+            Rules.Add(new RateLimitRule
+            {
+                RuleId = ruleId,
+                Capacity = capacity,
+                RefillRate = refillRate,
+                Algorithm = RateLimitAlgorithm.TokenBucket,
+                Endpoint = endpoint
             });
         }
     }

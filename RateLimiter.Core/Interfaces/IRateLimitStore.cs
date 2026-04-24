@@ -8,5 +8,10 @@ namespace RateLimiter.Core.Interfaces
     {
         Task<int> IncrementAsync(string key, TimeSpan expiry);
         Task<int?> GetAsync(string key);
+        Task<(bool allowed, int remaining)> TokenBucketAsync(
+            string tokensKey,
+            string timestampKey,
+            int capacity,
+            double refillRate);
     }
 }

@@ -19,6 +19,15 @@ namespace RateLimiter.AspNetCore.Middleware
 
         public async Task InvokeAsync(HttpContext context, IRateLimiter rateLimiter)
         {
+            var path = context.Request.Path.Value;
+
+            //Skip rate limiting for admin APIs
+            if (path.StartsWith("/api/admin", StringComparison.OrdinalIgnoreCase))
+            {
+                await _next(context);
+                return;
+            }
+
             var clientId = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
             var request = new RateLimitRequest

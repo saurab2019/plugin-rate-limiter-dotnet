@@ -7,6 +7,20 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Scripts\FixedWindow.lua" />
+    <None Remove="Scripts\TokenBucket.lua" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Scripts\FixedWindow.lua">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Scripts\TokenBucket.lua">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\RateLimiter.Core\RateLimiter.Core.csproj" />
   </ItemGroup>
 

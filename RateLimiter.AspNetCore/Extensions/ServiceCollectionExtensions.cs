@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using RateLimiter.AspNetCore.Options;
+using RateLimiter.Core;
 using RateLimiter.Core.Algorithms;
 using RateLimiter.Core.Interfaces;
 using RateLimiter.Core.KeyBuilders;
@@ -14,33 +15,32 @@ namespace RateLimiter.AspNetCore.Extensions
 {
     public static class ServiceCollectionExtensions
     {
-        public static IServiceCollection AddRateLimiter(
-            this IServiceCollection services,
-            Action<RateLimiterOptions> configure)
+        public static IServiceCollection AddRateLimiter(this IServiceCollection services, Action<RateLimiterOptions> configure)
         {
             var options = new RateLimiterOptions();
             configure(options);
 
-            // Register core dependencies
-            services.AddSingleton<IRateLimitStore, RedisRateLimitStore>();
-            services.AddSingleton<IRateLimitKeyBuilder, FixedWindowKeyBuilder>();
+            // Rule provider
+            services.AddSingleton<IRateLimitRuleProvider>(
+                new InMemoryRateLimitRuleProvider(options.Rules));
+
+            // Resolver
             services.AddSingleton<IRateLimitRuleResolver, DefaultRateLimitRuleResolver>();
 
+            // Store
+            services.AddSingleton<IRateLimitStore, RedisRateLimitStore>();
 
-            services.AddSingleton<IRateLimitRuleProvider>(sp =>
-            {
-               return new InMemoryRateLimitRuleProvider(options.Rules);
-            });
+            // Key builders
+            services.AddSingleton<IFixedWindowKeyBuilder, FixedWindowKeyBuilder>();
+            services.AddSingleton<ITokenBucketKeyBuilder, TokenBucketKeyBuilder>();
 
-            // Register rate limiter
-            services.AddSingleton<IRateLimiter>(sp =>
-            {
-                var store = sp.GetRequiredService<IRateLimitStore>();
-                var keyBuilder = sp.GetRequiredService<IRateLimitKeyBuilder>();
-                var resolver = sp.GetRequiredService<IRateLimitRuleResolver>();
+            // Strategies (multiple allowed)
+            services.AddSingleton<IRateLimiterStrategy, FixedWindowRateLimiter>();
+            services.AddSingleton<IRateLimiterStrategy, TokenBucketRateLimiter>();
 
-                return new FixedWindowRateLimiter(store, keyBuilder, resolver);
-            });
+            // Engine (single entry point)
+            services.AddSingleton<IRateLimiter, RateLimiterEngine>();
+
             return services;
         }
     }

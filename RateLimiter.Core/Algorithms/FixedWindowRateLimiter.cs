@@ -6,15 +6,16 @@ using System.Text;
 
 namespace RateLimiter.Core.Algorithms
 {
-    public class FixedWindowRateLimiter : IRateLimiter
+    public class FixedWindowRateLimiter : IRateLimiterStrategy
     {
         private readonly IRateLimitStore _store;
-        private readonly IRateLimitKeyBuilder _keyBuilder;
+        private readonly IFixedWindowKeyBuilder _keyBuilder;
         private readonly IRateLimitRuleResolver _resolver;
+        public RateLimitAlgorithm Algorithm => RateLimitAlgorithm.FixedWindow;
 
         public FixedWindowRateLimiter(
             IRateLimitStore store,
-            IRateLimitKeyBuilder keyBuilder,
+            IFixedWindowKeyBuilder keyBuilder,
             IRateLimitRuleResolver resolver)
         {
             _store = store;

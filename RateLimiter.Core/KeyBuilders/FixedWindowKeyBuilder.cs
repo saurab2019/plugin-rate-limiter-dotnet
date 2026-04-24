@@ -6,7 +6,7 @@ using System.Text;
 
 namespace RateLimiter.Core.KeyBuilders
 {
-    public class FixedWindowKeyBuilder : IRateLimitKeyBuilder
+    public class FixedWindowKeyBuilder : IFixedWindowKeyBuilder
     {
         public string BuildKey(RateLimitRequest request, RateLimitRule rule, DateTime timestamp)
         {

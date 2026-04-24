@@ -19,13 +19,14 @@ namespace RateLimiter.Demo.Controllers
         }
 
         [HttpPost("update-rule")]
-        public IActionResult UpdateRule([FromBody] UpdateRuleRequest request)
+        public IActionResult UpdateRule([FromBody] UpdateFixedWindowRuleRequest request)
         {
             var rule = new RateLimitRule
             {
                 RuleId = request.RuleId,
                 Limit = request.Limit,
-                Window = TimeSpan.FromSeconds(request.WindowSeconds)
+                Window = TimeSpan.FromSeconds(request.WindowSeconds),
+                Endpoint = request.Endpoint
             };
 
             _provider.UpsertRule(rule);
@@ -33,6 +34,27 @@ namespace RateLimiter.Demo.Controllers
             return Ok(new
             {
                 message = "Rule updated successfully",
+                rule = request
+            });
+        }
+
+        [HttpPost("update-tokenbucket-rule")]
+        public IActionResult UpdateTokenBucketRule([FromBody] UpdateTokenBucketRuleRequest request)
+        {
+            var rule = new RateLimitRule
+            {
+                RuleId = request.RuleId,
+                Capacity = request.Capacity,
+                RefillRate = request.RefillRate,
+                Algorithm = RateLimitAlgorithm.TokenBucket,
+                Endpoint = request.Endpoint
+            };
+
+            _provider.UpsertRule(rule);
+
+            return Ok(new
+            {
+                message = "Token Bucket rule updated successfully",
                 rule = request
             });
         }

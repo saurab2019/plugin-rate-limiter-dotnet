@@ -34,6 +34,12 @@ namespace RateLimiter.Core.Rules
             {
                 existing.Limit = rule.Limit;
                 existing.Window = rule.Window;
+
+                existing.Capacity = rule.Capacity;
+                existing.RefillRate = rule.RefillRate;
+
+                existing.Endpoint = rule.Endpoint;   
+                existing.Algorithm = rule.Algorithm; // also critical
             }
             else
             {
