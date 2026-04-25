@@ -4,9 +4,8 @@ A **scalable, plug-and-play API rate limiting library** built in .NET, supportin
 
 Designed with clean architecture, extensibility, and real-world production patterns in mind.
 
----
 
-# Introduction
+## Introduction
 
 Modern APIs must handle unpredictable traffic, prevent abuse, and ensure fair usage across clients. This library provides a **modular and extensible rate limiting solution** that can be easily integrated into any .NET application using middleware.
 
@@ -15,9 +14,8 @@ It separates:
 - **Configuration** (rules)
 - **Execution** (algorithms)
 
----
 
-# Why Rate Limiting is Needed
+## Why Rate Limiting is Needed
 
 Without rate limiting:
 
@@ -33,9 +31,8 @@ With rate limiting:
 - Ensures fair usage  
 - Controls traffic flow  
 
----
 
-# Key Features
+## Key Features
 
 - Plug-and-play middleware integration  
 - Multiple algorithms:
@@ -46,11 +43,11 @@ With rate limiting:
 - Dynamic rule updates (no restart required)  
 - Clean, extensible architecture  
 
----
+<br/>
 
-# Core Components
+## Core Components
 
-## 1. IRateLimiter (Entry Point)
+### 1. IRateLimiter (Entry Point)
 
 **Responsibility:**  
 Main interface used by middleware to decide whether a request is allowed.
@@ -60,9 +57,8 @@ Main interface used by middleware to decide whether a request is allowed.
 - Delegates to engine  
 - Returns allow/block decision  
 
----
 
-## 2. RateLimiterEngine
+### 2. RateLimiterEngine
 
 **Responsibility:**  
 Central dispatcher that selects the correct algorithm dynamically.
@@ -72,27 +68,25 @@ Central dispatcher that selects the correct algorithm dynamically.
 - Chooses strategy (Fixed Window / Token Bucket)  
 - Executes rate limiting logic  
 
----
 
-## 3. IRateLimiterStrategy (Algorithm Layer)
+### 3. IRateLimiterStrategy (Algorithm Layer)
 
 **Implementations:**
 - FixedWindowRateLimiter  
 - TokenBucketRateLimiter  
 
-### Fixed Window
+#### Fixed Window
 - Limits requests within a fixed time window  
 - Simple and efficient  
 - Example: 5 requests per minute  
 
-### Token Bucket
+#### Token Bucket
 - Allows burst traffic  
 - Smooth refill over time  
 - Example: capacity = 5, refill = 1/sec  
 
----
 
-## 4. RateLimitRule
+### 4. RateLimitRule
 
 **Responsibility:**  
 Defines configuration for rate limiting.
@@ -103,9 +97,8 @@ Defines configuration for rate limiting.
 - Limit / Window OR Capacity / RefillRate  
 - Endpoint  
 
----
 
-## 5. IRateLimitRuleProvider
+### 5. IRateLimitRuleProvider
 
 **Responsibility:**  
 Stores and provides rules.
@@ -114,9 +107,8 @@ Stores and provides rules.
 - In-memory provider  
 - Supports dynamic updates  
 
----
 
-## 6. IRateLimitRuleResolver
+### 6. IRateLimitRuleResolver
 
 **Responsibility:**  
 Maps incoming request → applicable rule.
@@ -125,9 +117,8 @@ Maps incoming request → applicable rule.
 - Matches request endpoint  
 - Returns correct rule  
 
----
 
-## 7. IRateLimitStore
+### 7. IRateLimitStore
 
 **Responsibility:**  
 Handles storage of counters/tokens.
@@ -142,22 +133,20 @@ Handles storage of counters/tokens.
 - Distributed  
 - Uses Lua scripts for atomic operations  
 
----
 
-## 8. Key Builders
+### 8. Key Builders
 
-### FixedWindowKeyBuilder
+#### FixedWindowKeyBuilder
 Builds keys like:
 clientId:ruleId:timeWindow
 
-### TokenBucketKeyBuilder
+#### TokenBucketKeyBuilder
 Builds:
 - tokens key  
 - timestamp key  
 
----
 
-## 9. Middleware (UseRateLimiter)
+### 9. Middleware (UseRateLimiter)
 
 **Responsibility:**  
 Intercepts every request and enforces rate limiting.
@@ -167,9 +156,8 @@ Intercepts every request and enforces rate limiting.
 - Call rate limiter  
 - Block or allow request  
 
----
 
-## 10. Admin API (Control Plane)
+### 10. Admin API (Control Plane)
 
 **Responsibility:**  
 Allows dynamic updates of rules.
@@ -179,12 +167,22 @@ Allows dynamic updates of rules.
 - Update Token Bucket rules  
 - No application restart required  
 
+### 11. Running Redis
+
+This project supports Redis for distributed rate limiting. You can use any Redis setup (local install, cloud, or cluster).
+
+#### Quick Start with Docker
+
+```bash
+docker run -d -p 6379:6379 --name redis-rate-limiter redis
+```
 ---
 
-# Architecture Diagram
+## Architecture Diagram
 
 ![alt text](image.png)
-# How It Works
+
+## How It Works
 
 1. Request enters middleware  
 2. Middleware builds `RateLimitRequest`  
@@ -195,9 +193,8 @@ Allows dynamic updates of rules.
    - Allowed  
    - Blocked (429 Too Many Requests)  
 
----
 
-# Example Configuration
+## Example Configuration
 
 ```csharp
 builder.Services.AddRateLimiter(options =>
@@ -217,18 +214,15 @@ builder.Services.AddRateLimiter(options =>
     );
 });
 ```
----
 
-# Current Capabilities
+## Current Capabilities
 
 - Multi-algorithm support  
 - Distributed rate limiting  
 - Dynamic configuration  
 - Middleware-based enforcement  
 
----
-
-# Future Enhancements
+## Future Enhancements
 
 - Sliding Window algorithm  
 - Leaky Bucket algorithm  
@@ -239,9 +233,8 @@ builder.Services.AddRateLimiter(options =>
 - Integration with monitoring tools (Prometheus, Grafana)  
 - Circuit breaker integration  
 
----
 
-# Design Principles Used
+## Design Principles Used
 
 - Strategy Pattern  
 - Dependency Injection  
@@ -249,9 +242,7 @@ builder.Services.AddRateLimiter(options =>
 - Separation of Concerns  
 - Control Plane vs Data Plane  
 
----
-
-# Summary
+## Summary
 
 This project demonstrates how to design a **production-ready, scalable rate limiting system** with:
 
@@ -260,8 +251,6 @@ This project demonstrates how to design a **production-ready, scalable rate limi
 - Dynamic configuration  
 - Extensibility for future algorithms  
 
----
-
-# Support
+## Support
 
 If you find this useful, consider giving it a ⭐ on GitHub!
