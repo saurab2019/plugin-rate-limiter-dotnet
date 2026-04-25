@@ -13,6 +13,7 @@ builder.Services.AddRateLimiter(options =>
     options.AddFixedWindowRule("default", 5, TimeSpan.FromMinutes(1), "api/default");
 });
 
+//Redis connection
 builder.Services.AddSingleton<IConnectionMultiplexer>(
     ConnectionMultiplexer.Connect("localhost:6379"));
 // Add services to the container.
