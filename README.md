@@ -43,7 +43,6 @@ With rate limiting:
 - Dynamic rule updates (no restart required)  
 - Clean, extensible architecture  
 
-<br/>
 
 ## Core Components
 
@@ -176,7 +175,6 @@ This project supports Redis for distributed rate limiting. You can use any Redis
 ```bash
 docker run -d -p 6379:6379 --name redis-rate-limiter redis
 ```
----
 
 ## Architecture Diagram
 
