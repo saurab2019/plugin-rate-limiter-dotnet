@@ -240,14 +240,62 @@ builder.Services.AddRateLimiter(options =>
 - Separation of Concerns  
 - Control Plane vs Data Plane  
 
-## Summary
+## Design Trade-offs
 
-This project demonstrates how to design a **production-ready, scalable rate limiting system** with:
+### Fixed Window
+**Pros:**
+- Simple to implement and understand
+- Low latency and minimal computation
 
-- Clean architecture  
-- Distributed consistency  
-- Dynamic configuration  
-- Extensibility for future algorithms  
+**Cons:**
+- Allows burst traffic at window boundaries (e.g., double requests at edge of time window)
+- Less accurate for smoothing traffic
+
+### Token Bucket
+**Pros:**
+- Handles burst traffic efficiently
+- Provides smoother request distribution over time
+- Better user experience under fluctuating load
+
+**Cons:**
+- Slightly more complex to implement and maintain state
+- Requires careful tuning of refill rates
+
+### Redis + Lua Scripting
+**Pros:**
+- Ensures atomic operations in distributed environments
+- Prevents race conditions across multiple instances
+- Reduces number of network round trips
+
+**Cons:**
+- Adds operational dependency on Redis
+- Increased system complexity
+- Requires handling Redis failure scenarios
+
+## Failure Handling
+
+### Redis Unavailability
+- Supports fallback strategies (e.g., in-memory rate limiting)
+- Configurable behavior:
+  - **Fail-Open:** Allow requests when Redis is unavailable (better availability)
+  - **Fail-Closed:** Block requests when Redis is unavailable (better protection)
+
+### Network Latency
+- Minimized Redis interactions using Lua scripts
+- Atomic operations reduce multiple round trips
+- Designed to keep request decision latency low
+
+### Race Conditions
+- Eliminated using Redis Lua scripting for atomic updates
+- Ensures consistent rate-limiting decisions across distributed instances
+
+## Scalability Considerations
+
+- Stateless middleware enables easy horizontal scaling across multiple application instances
+- Redis acts as a centralized coordination layer for distributed rate limiting
+- Key design ensures proper isolation (e.g., per client, per endpoint, per rule)
+- Can be extended to **Redis Cluster** for high throughput and fault tolerance
+- Designed to handle high concurrency with minimal contention  
 
 ## Support
 
